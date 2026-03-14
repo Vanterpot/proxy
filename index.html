@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Proxy Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f9;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background: #ffffff;
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 22px;
+            color: #222;
+        }
+        input {
+            width: calc(100% - 24px);
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            border-color: #0088cc;
+        }
+        button {
+            background-color: #0088cc;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #0077b3;
+        }
+        .btn-copy {
+            background-color: #34c759;
+            margin-top: 15px;
+        }
+        .btn-copy:hover {
+            background-color: #2da94f;
+        }
+        .result-area {
+            margin-top: 25px;
+            min-height: 80px;
+            word-break: break-all;
+        }
+        .tg-link {
+            display: inline-block;
+            margin: 10px 0;
+            color: #0088cc;
+            text-decoration: none;
+            font-size: 14px;
+            background: #f0f8ff;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px dashed #0088cc;
+        }
+        .error {
+            color: #ff3b30;
+            font-size: 14px;
+            background: #ffe5e5;
+            padding: 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Генератор ссылок TG</h2>
+        <input type="text" id="proxyInput" placeholder="IP:PORT:LOGIN:PASS" autocomplete="off">
+        <button onclick="generateLink()">Создать ссылку</button>
+        <div class="result-area" id="resultArea">
+            </div>
+    </div>
+
+    <script>
+        function generateLink() {
+            const input = document.getElementById('proxyInput').value.trim();
+            const resultArea = document.getElementById('resultArea');
+            
+            // Очищаем предыдущий результат
+            resultArea.innerHTML = ''; 
+
+            if (!input) {
+                resultArea.innerHTML = '<div class="error">Пожалуйста, вставьте данные прокси.</div>';
+                return;
+            }
+
+            // Разбиваем строку по двоеточию
+            const parts = input.split(':');
+            
+            // Проверяем, что получилось ровно 4 части
+            if (parts.length !== 4) {
+                resultArea.innerHTML = '<div class="error">Ошибка формата! Убедитесь, что формат точно такой: IP:Порт:Логин:Пароль</div>';
+                return;
+            }
+
+            // Собираем ссылку
+            const server = encodeURIComponent(parts[0].trim());
+            const port = encodeURIComponent(parts[1].trim());
+            const user = encodeURIComponent(parts[2].trim());
+            const pass = encodeURIComponent(parts[3].trim());
+
+            // ИСПРАВЛЕНИЕ: заменили proxy на socks
+            const link = `https://t.me/socks?server=${server}&port=${port}&user=${user}&pass=${pass}`;
+
+            // Выводим результат и кнопку копирования
+            resultArea.innerHTML = `
+                <a href="${link}" class="tg-link" target="_blank">${link}</a>
+                <button class="btn-copy" onclick="copyToClipboard('${link}')">Скопировать ссылку</button>
+            `;
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('.btn-copy');
+                const originalText = btn.innerText;
+                btn.innerText = '✓ Скопировано!';
+                btn.style.backgroundColor = '#28a745';
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.backgroundColor = '#34c759';
+                }, 2000);
+            }).catch(err => {
+                alert('Не удалось скопировать: ' + err);
+            });
+        }
+    </script>
+
+</body>
+</html>
